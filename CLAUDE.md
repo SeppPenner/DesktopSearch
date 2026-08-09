@@ -8,6 +8,7 @@ current user's desktop. One single project, no libraries, no tests:
 - `src/DesktopSearch2.sln`, project `src/DesktopSearch2/DesktopSearch2.csproj`
 - `MainView.cs` holds the whole UI and search logic (search runs on a `BackgroundWorker`)
 - `Config.cs` / `Config.xml` store the `ItemView` setting (`List`, `LargeIcon`, `SmallIcon`, `Tile`)
+- `ShortcutResolver.cs` reads the target of a `.lnk` file through the shell link COM interfaces
 - `languages/de-DE.xml` and `languages/en-US.xml` hold the UI strings
 - `Setup/` contains the Inno Setup script and the publish helper
 
@@ -18,8 +19,12 @@ dotnet build src/DesktopSearch2.sln
 dotnet run --project src/DesktopSearch2/DesktopSearch2.csproj
 ```
 
-- Target framework is `net9.0-windows`, WinForms, `win-x64`. The project has a COM reference to
-  `IWshRuntimeLibrary` (tlbimp), so it **only builds on Windows**, not in a Linux container.
+- Target framework is `net10.0-windows`, WinForms, `win-x64`, so the project **only builds on
+  Windows**, not in a Linux container.
+- Do not reintroduce a `<COMReference>` (for example to `IWshRuntimeLibrary`). It needs the
+  `ResolveComReference` MSBuild task, which exists only in the .NET Framework version of MSBuild,
+  so `dotnet build` and `dotnet publish` fail with `MSB4803`. COM interfaces are declared by hand
+  instead, see `ShortcutResolver.cs`.
 - `TreatWarningsAsErrors` is enabled. Every warning breaks the build, including the analyzer rules
   configured in `src/.editorconfig` at severity `warning` (for example `IDE0005` for unused usings).
   Do not silence them with pragmas, fix the code.
@@ -36,8 +41,7 @@ Follow the surrounding code, it is consistent throughout:
 - XML doc comments on every type and member, no exceptions.
 - `Nullable` and `ImplicitUsings` are enabled. New `using` directives belong in `GlobalUsings.cs`,
   not at the top of a file (the editorconfig wants usings inside the namespace and flags misplaced
-  ones). Note the `global using File = System.IO.File;` alias, it resolves the clash with
-  `IWshRuntimeLibrary.File`.
+  ones).
 - Fields, properties, methods and events are always accessed with `this.` qualification.
 
 ## Localization

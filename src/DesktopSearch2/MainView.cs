@@ -346,18 +346,18 @@ public partial class MainView : Form
 
                 if (listViewItem.Name.EndsWith(".lnk"))
                 {
-                    IWshShell shell = new WshShell();
-                    var shortcut = (IWshShortcut)shell.CreateShortcut(listViewItem.Tag?.ToString());
-                    if (shortcut.TargetPath.Contains("."))
+                    var targetPath = ShortcutResolver.GetTargetPath(listViewItem.Tag?.ToString());
+
+                    if (targetPath.Contains("."))
                     {
-                        if (File.Exists(shortcut.TargetPath))
+                        if (File.Exists(targetPath))
                         {
-                            process.StartInfo.Arguments = $"\"{shortcut.TargetPath}\"";
+                            process.StartInfo.Arguments = $"\"{targetPath}\"";
                             process.Start();
                             break;
                         }
 
-                        var tempTargetPath = shortcut.TargetPath.Replace(" (x86)", string.Empty);
+                        var tempTargetPath = targetPath.Replace(" (x86)", string.Empty);
 
                         if (!File.Exists(tempTargetPath))
                         {
@@ -370,12 +370,12 @@ public partial class MainView : Form
                     }
 
                     // Directory
-                    if (!Directory.Exists(shortcut.TargetPath))
+                    if (!Directory.Exists(targetPath))
                     {
                         throw new DirectoryNotFoundException(".lnk refers to an invalid directory");
                     }
 
-                    process.StartInfo.Arguments = $"\"{shortcut.TargetPath}\"";
+                    process.StartInfo.Arguments = $"\"{targetPath}\"";
                     process.Start();
                     break;
                 }
@@ -452,15 +452,14 @@ public partial class MainView : Form
 
                 if (file.FullName.EndsWith(".lnk"))
                 {
-                    IWshShell shell = new WshShell();
-                    var shortcut = (IWshShortcut)shell.CreateShortcut(file.FullName);
+                    var targetPath = ShortcutResolver.GetTargetPath(file.FullName);
 
-                    if (shortcut.TargetPath.Contains("."))
+                    if (targetPath.Contains("."))
                     {
                         // File
-                        if (File.Exists(shortcut.TargetPath))
+                        if (File.Exists(targetPath))
                         {
-                            var icon = Icon.ExtractAssociatedIcon(shortcut.TargetPath);
+                            var icon = Icon.ExtractAssociatedIcon(targetPath);
 
                             if (icon is not null)
                             {
@@ -469,7 +468,7 @@ public partial class MainView : Form
                         }
                         else
                         {
-                            var tempTargetPath = shortcut.TargetPath.Replace(" (x86)", string.Empty);
+                            var tempTargetPath = targetPath.Replace(" (x86)", string.Empty);
 
                             if (File.Exists(tempTargetPath))
                             {
@@ -489,7 +488,7 @@ public partial class MainView : Form
                     else
                     {
                         // Directory
-                        if (Directory.Exists(shortcut.TargetPath))
+                        if (Directory.Exists(targetPath))
                         {
                             var icon = Icon.ExtractAssociatedIcon(AppDomain.CurrentDomain.BaseDirectory + "Folder.ico");
 
