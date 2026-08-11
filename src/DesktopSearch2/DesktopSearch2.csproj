@@ -27,6 +27,10 @@
         <None Update="Config.xml">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <!-- Read at runtime from the base directory as the icon for folders, see MainView.SearchDirectory. -->
+        <None Update="Folder.ico">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
         <None Update="languages\de-DE.xml">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
