@@ -54,7 +54,7 @@ public partial class MainView : Form
         this.InitializeLanguageManager();
         this.LoadLanguagesToCombo();
         var location = Assembly.GetExecutingAssembly().Location;
-        var config = InitConfiguration(Path.Combine(Directory.GetParent(location)?.FullName ?? string.Empty, "Config.xml"));
+        var config = this.InitConfiguration(Path.Combine(Directory.GetParent(location)?.FullName ?? string.Empty, "Config.xml"));
         this.configuration = config ?? new();
         this.InitViewType();
         this.textBoxSearch.Focus();
@@ -168,25 +168,6 @@ public partial class MainView : Form
     }
 
     /// <summary>
-    /// Initializes the configuration.
-    /// </summary>
-    /// <param name="fileName">The file name.</param>
-    /// <returns>The read <see cref="Config"/>.</returns>
-    private static Config? InitConfiguration(string fileName)
-    {
-        try
-        {
-            var xDocument = XDocument.Load(fileName);
-            return CreateObjectsFromString<Config>(xDocument);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(ex.ToString());
-            return null;
-        }
-    }
-
-    /// <summary>
     /// Creates an <see cref="object"/> from a <see cref="string"/>.
     /// </summary>
     /// <typeparam name="T">The type parameter.</typeparam>
@@ -196,6 +177,36 @@ public partial class MainView : Form
     {
         var xmlSerializer = new XmlSerializer(typeof(T));
         return (T?)xmlSerializer.Deserialize(new StringReader(xDocument.ToString()));
+    }
+
+    /// <summary>
+    /// Initializes the configuration.
+    /// </summary>
+    /// <param name="fileName">The file name.</param>
+    /// <returns>The read <see cref="Config"/>.</returns>
+    private Config? InitConfiguration(string fileName)
+    {
+        try
+        {
+            var xDocument = XDocument.Load(fileName);
+            return CreateObjectsFromString<Config>(xDocument);
+        }
+        catch (Exception ex)
+        {
+            this.ShowError(ex);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Shows an error message box with the localized error title as caption.
+    /// </summary>
+    /// <param name="ex">The exception.</param>
+    private void ShowError(Exception ex)
+    {
+        var title = this.languageManager.GetCurrentLanguage().GetWord("ErrorTitle");
+        var text = $"{ex.Message}{Environment.NewLine}{Environment.NewLine}{ex.StackTrace}";
+        MessageBox.Show(text, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     /// <summary>
@@ -280,7 +291,7 @@ public partial class MainView : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.ToString());
+            this.ShowError(ex);
             this.comboBoxView.SelectedIndex = 0;
         }
     }
@@ -387,7 +398,7 @@ public partial class MainView : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message + ex.StackTrace, ex.Message);
+            this.ShowError(ex);
         }
     }
 
@@ -411,7 +422,7 @@ public partial class MainView : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message + ex.StackTrace, ex.Message);
+            this.ShowError(ex);
         }
     }
 
@@ -559,7 +570,7 @@ public partial class MainView : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message + ex.StackTrace, ex.Message);
+            this.ShowError(ex);
         }
     }
 }
