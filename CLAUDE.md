@@ -29,6 +29,9 @@ dotnet run --project src/DesktopSearch2/DesktopSearch2.csproj
   configured in `src/.editorconfig` at severity `warning` (for example `IDE0005` for unused usings).
   Do not silence them with pragmas, fix the code.
 - `NuGetAudit` runs in `all` mode, so vulnerable transitive packages also fail the build.
+- `Folder.ico` is read at runtime from the base directory and must stay in the `.csproj` as a
+  `None Update` with `CopyToOutputDirectory`. Without it `Icon.ExtractAssociatedIcon` throws and the
+  search aborts as soon as a folder or a `.lnk` pointing to a directory matches.
 - **There are no tests in this repository.** Never claim a test run happened. Verification means a
   clean build and, where it matters, starting the application.
 
@@ -49,18 +52,36 @@ Follow the surrounding code, it is consistent throughout:
 Every user facing string goes through the language manager, never hardcode text in the UI:
 
 - Add the key to **both** `languages/de-DE.xml` and `languages/en-US.xml`.
+- `GetWord` returns `null` for an unknown key and does not fall back to another language, so a key
+  that is missing in one file shows up as an empty caption instead of an error.
+- The files are UTF-8 without BOM, use tabs for indentation and CRLF. Change them with a script
+  that preserves that, an editor may silently rewrite the whole file.
 - Both files are copied to the output directory, so a new file needs a `None Update` entry in the
   `.csproj`.
 - German values use real umlauts and ß (`Zurück`, not `Zurueck`).
+
+## Git
+
+- Never use `git commit --amend`, not even for commits that only exist locally. Write a follow up
+  commit instead. Versions come from GitVersion, which reads tags on exact commits, so rewriting a
+  commit silently changes what a tag points at.
 
 ## Releasing
 
 - Version numbers come from GitVersion.MsBuild, do not edit assembly versions by hand.
 - Add an entry at the top of `Changelog.md` in the existing format:
   `* **Version 2.0.7.0 (2026-01-31)** : Short description.`
+- Set `MyAppVersion` in `Setup/DesktopSearch2-Setup.iss` to the new version. The file is UTF-8
+  **with** BOM, because Inno Setup only reads a script as UTF-8 when a BOM is present and would
+  otherwise fall back to the system code page and mangle `Hämmer Electronics`.
+- Order matters: create the tag **first**, then build the setup files. GitVersion burns a
+  prerelease version into the executable when the tag comes afterwards. Existing tags are
+  lightweight (`git tag 2.0.8`), keep it that way.
 - Setup files are built with `Setup/build-setup-files.bat` (wipes `bin`/`obj`, runs
-  `dotnet publish -c Release`, removes the `*.pdb` files), the installer itself is
-  `Setup/DesktopSearch2-Setup.iss`.
+  `dotnet publish -c Release -r win-x64 --self-contained true`, removes the `*.pdb` files), the
+  installer itself is compiled from `Setup/DesktopSearch2-Setup.iss` with `ISCC.exe`.
+- The publish is self contained, so the target machine does not need an installed .NET runtime.
+  That is why the installer is around 35 MB instead of 2 MB.
 
 ## Writing style
 

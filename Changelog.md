@@ -1,5 +1,6 @@
 # Change history
 
+* **Version 2.0.8.0 (2026-08-11)** : Updated nuget packages, fixed the missing folder icon that aborted the search as soon as a folder matched, publish the setup content self contained, fixed the error message boxes to use a localized title, fixed the encoding of the setup script.
 * **Version 2.0.7.0 (2026-08-09)** : Updated nuget packages, moved to Net 10.0, replaced the Windows Script Host COM reference by direct shell link interop to fix the build with dotnet build and dotnet publish.
 * **Version 2.0.6.0 (2025-01-07)** : Updated Nuget packages, added audit mode, moved to Net9.0.
 * **Version 2.0.5.0 (2024-01-02)** : Updated nuget packages, moved to Net 8.0.
