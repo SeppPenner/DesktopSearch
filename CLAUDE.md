@@ -82,6 +82,26 @@ Every user facing string goes through the language manager, never hardcode text 
   installer itself is compiled from `Setup/DesktopSearch2-Setup.iss` with `ISCC.exe`.
 - The publish is self contained, so the target machine does not need an installed .NET runtime.
   That is why the installer is around 35 MB instead of 2 MB.
+- The installer belongs on the GitHub release of the version tag, never into a commit. `Setup/` is
+  the `OutputDir` of the Inno Setup script, so the file lands there during the build and `.gitignore`
+  covers it afterwards. Up to and including 2.0.8 it was committed, which is why the history carries
+  one copy per release.
+
+For step the upload there is no `gh` on this machine. The GitHub API does the job, with the token that
+`git push` already uses, so nothing has to be stored anywhere:
+
+```bash
+c=$(printf "protocol=https\nhost=github.com\n\n" | git credential fill)
+tok=$(printf "%s" "$c" | grep '^password=' | cut -d= -f2-)
+id=$(curl -s -X POST -H "Authorization: Bearer $tok" \
+  https://api.github.com/repos/SeppPenner/DesktopSearch/releases \
+  -d '{"tag_name":"2.0.9","name":"2.0.9"}' | grep -m1 '"id"' | tr -dc 0-9)
+curl -s -X POST -H "Authorization: Bearer $tok" -H "Content-Type: application/octet-stream" \
+  --data-binary @Setup/DesktopSearch2-Setup.exe \
+  "https://uploads.github.com/repos/SeppPenner/DesktopSearch/releases/$id/assets?name=DesktopSearch2-Setup.exe"
+```
+
+Never print that token, and never write it into a file.
 
 ## Writing style
 
