@@ -1,5 +1,6 @@
 # Change history
 
+* **Version 2.0.10.0 (2026-12-18)** : Updated the NuGet packages and moved to Net 11.0.
 * **Version 2.0.9.0 (2026-12-18)** : Updated the NuGet packages and moved to Net 11.0.
 * **Version 2.0.8.0 (2026-08-11)** : Updated nuget packages, fixed the missing folder icon that aborted the search as soon as a folder matched, publish the setup content self contained, fixed the error message boxes to use a localized title, fixed the encoding of the setup script.
 * **Version 2.0.7.0 (2026-08-09)** : Updated nuget packages, moved to Net 10.0, replaced the Windows Script Host COM reference by direct shell link interop to fix the build with dotnet build and dotnet publish.
