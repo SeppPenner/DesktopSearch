@@ -19,7 +19,7 @@ dotnet build src/DesktopSearch2.sln
 dotnet run --project src/DesktopSearch2/DesktopSearch2.csproj
 ```
 
-- Target framework is `net10.0-windows`, WinForms, `win-x64`, so the project **only builds on
+- Target framework is `net11.0-windows`, WinForms, `win-x64`, so the project **only builds on
   Windows**, not in a Linux container.
 - Do not reintroduce a `<COMReference>` (for example to `IWshRuntimeLibrary`). It needs the
   `ResolveComReference` MSBuild task, which exists only in the .NET Framework version of MSBuild,
